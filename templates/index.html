@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOMORA — Tomato Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">T</span><span>TOMORA<small>FIELD INTELLIGENCE</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="nav-link active" data-page="overview"><span>◫</span> Overview</button>
+      <button class="nav-link" data-page="scanner"><span>⌁</span> AI leaf scanner <i class="nav-dot"></i></button>
+      <button class="nav-link" data-page="varieties"><span>◉</span> Tomato varieties</button>
+      <button class="nav-link" data-page="diseases"><span>✳</span> Disease library</button>
+      <button class="nav-link" data-page="history"><span>↗</span> Scan history</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="system-card">
+        <div class="system-head"><span class="pulse"></span> SYSTEM STATUS</div>
+        <strong>{% if model_ready %}AI MODEL ONLINE{% else %}MODEL NOT CONNECTED{% endif %}</strong>
+        <p>{% if model_ready %}Prediction engine is ready.{% else %}Add your trained model to activate live scanning.{% endif %}</p>
+      </div>
+      <div class="side-foot">TOMORA v1.0 <span>●</span> LOCAL INSTANCE</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">TOMORA <span>/</span> <b id="crumb-current">Overview</b></div>
+      <div class="top-actions"><span class="live-label"><i></i> LOCAL ENVIRONMENT</span><div class="avatar">SK</div></div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> INTELLIGENCE FOR EVERY LEAF</div>
+          <h1>Know your crop.<br><em>Protect your harvest.</em></h1>
+          <p>AI-powered tomato health insights, disease screening and variety intelligence — brought into one workspace.</p>
+          <div class="hero-actions"><button class="btn-primary" data-go="scanner">Start a leaf scan <span>↗</span></button><button class="btn-quiet" data-go="varieties">Explore varieties <span>→</span></button></div>
+        </div>
+        <div class="hero-art">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="tomato-orb"><div class="tomato-shine"></div><div class="tomato-leaf">✦</div></div>
+          <div class="art-tag tag-top"><span class="tag-dot"></span> CROP INTELLIGENCE <b>01 / 03</b></div>
+          <div class="art-tag tag-bottom">TOMATO / SOLANUM LYCOPERSICUM</div>
+          <div class="art-cross cross-a">+</div><div class="art-cross cross-b">+</div>
+        </div>
+      </div>
+
+      <div class="section-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Intelligence overview</h2></div><span class="updated">SESSION METRICS <b>LIVE</b></span></div>
+      <div class="metrics-grid">
+        <article class="metric-card"><div class="metric-top"><span>TOTAL SCANS</span><span class="metric-icon">⌁</span></div><div class="metric-value" id="metric-scans">{{ total_scans }}</div><div class="metric-note">Saved in this browser workspace</div></article>
+        <article class="metric-card"><div class="metric-top"><span>SUPPORTED CLASSES</span><span class="metric-icon">◈</span></div><div class="metric-value">03</div><div class="metric-note">Healthy · Early blight · Late blight</div></article>
+        <article class="metric-card"><div class="metric-top"><span>MODEL INPUT</span><span class="metric-icon">▧</span></div><div class="metric-value">224<span class="metric-unit">PX</span></div><div class="metric-note">MobileNetV2 image resolution</div></article>
+        <article class="metric-card"><div class="metric-top"><span>ENGINE STATUS</span><span class="metric-icon">◉</span></div><div class="metric-value status-value">{% if model_ready %}READY{% else %}SETUP{% endif %}</div><div class="metric-note">{% if model_ready %}Model loaded successfully{% else %}Connect model to enable scans{% endif %}</div></article>
+      </div>
+
+      <div class="content-grid">
+        <article class="panel scan-panel">
+          <div class="panel-head"><div><div class="eyebrow">01 / DETECTION</div><h3>Start with a leaf</h3></div><span class="panel-arrow">↗</span></div>
+          <p>Upload a clear tomato leaf image. The model will screen it against its three trained classes.</p>
+          <button class="drop-mini" data-go="scanner"><span class="upload-symbol">↑</span><span><b>Open AI leaf scanner</b><small>JPG · PNG · WEBP / Max 8 MB</small></span><span class="arrow-right">→</span></button>
+        </article>
+        <article class="panel recent-panel">
+          <div class="panel-head"><div><div class="eyebrow">02 / ACTIVITY</div><h3>Recent scans</h3></div><button class="text-link" data-go="history">View all →</button></div>
+          <div id="overview-recent">
+          {% if recent %}
+            {% for r in recent %}
+            <div class="recent-row"><span class="recent-bullet"></span><div class="recent-info"><b>{{ r[1] }}</b><small>{{ r[2] }} · {{ r[3] }}</small></div><strong>{{ "%.1f"|format(r[1] and r[2] and r[1] or 0) if false else "%.1f"|format(r[1] and r[2] and 0 or 0) }}</strong></div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state compact"><span>⌁</span><b>No scans yet</b><small>Your scan activity will appear here.</small></div>
+          {% endif %}
+          </div>
+        </article>
+      </div>
+      <div class="footnote"><span>✳</span> TOMORA is a research and educational prototype. Model outputs are screening estimates, not confirmed diagnoses.</div>
+    </section>
+
+    <section class="page" id="page-scanner">
+      <div class="page-title"><div><div class="eyebrow">VISION SYSTEM / 01</div><h1>AI leaf scanner</h1><p>Submit a tomato leaf image for model-based screening.</p></div><span class="page-chip">MOBILENETV2 · 3 CLASSES</span></div>
+      {% if not model_ready %}<div class="notice warning"><b>Model connection required</b><span>{{ model_error }}</span><small>Place <code>plant_disease_model.keras</code> and <code>class_names.json</code> beside app.py, then restart Flask.</small></div>{% endif %}
+      <div class="scanner-layout">
+        <div class="panel scanner-panel">
+          <div class="panel-head"><div><div class="eyebrow">IMAGE INPUT</div><h3>Leaf image</h3></div><span class="step-count">STEP 01 / 02</span></div>
+          <form id="scan-form">
+            <label class="upload-zone" id="upload-zone" for="leaf-image">
+              <input type="file" id="leaf-image" name="leaf_image" accept="image/png,image/jpeg,image/webp" hidden>
+              <div class="upload-placeholder" id="upload-placeholder"><div class="upload-icon">↑</div><b>Drop your leaf image here</b><span>or <u>browse files</u></span><small>PNG, JPG or WEBP · Maximum 8 MB</small></div>
+              <img id="image-preview" alt="Selected leaf preview" hidden>
+              <div class="preview-change" id="preview-change" hidden>CHANGE IMAGE ↗</div>
+            </label>
+            <div class="field-row"><label for="variety-select">TOMATO VARIETY <span>OPTIONAL</span></label>
+              <select id="variety-select" name="variety"><option value="Not specified">Select variety (optional)</option><option>Cherry</option><option>Roma / Plum</option><option>Beefsteak</option><option>Grape</option><option>Heirloom</option><option>Campari</option><option>Greenhouse hybrid</option><option>Unknown / Other</option></select>
+              <small>Variety is recorded as context only; it does not change the trained model's prediction.</small>
+            </div>
+            <button class="btn-primary scan-submit" id="scan-button" type="submit" {% if not model_ready %}disabled{% endif %}>Analyze leaf <span>↗</span></button>
+            <div class="form-error" id="form-error" role="alert"></div>
+          </form>
+          <div class="privacy-line">◈ Image is processed by this local Flask application.</div>
+        </div>
+        <div class="panel result-panel">
+          <div class="panel-head"><div><div class="eyebrow">MODEL OUTPUT</div><h3>Analysis result</h3></div><span class="step-count">STEP 02 / 02</span></div>
+          <div class="result-empty" id="result-empty"><div class="scan-rings"><span>✳</span></div><b>Awaiting image input</b><p>Your analysis will appear here after you submit a leaf image.</p><div class="result-classes"><span>HEALTHY</span><i></i><span>EARLY BLIGHT</span><i></i><span>LATE BLIGHT</span></div></div>
+          <div id="result-content" hidden>
+            <div class="result-status"><span class="result-status-dot"></span> ANALYSIS COMPLETE</div>
+            <div class="result-main"><div><small>TOP PREDICTION</small><h2 id="result-label">—</h2></div><div class="confidence-ring" id="confidence-ring"><b id="result-confidence">—</b><small>CONFIDENCE</small></div></div>
+            <div class="result-image-wrap"><img id="result-image" alt="Analyzed leaf"></div>
+            <div class="prob-title">CLASS PROBABILITIES <span>MODEL OUTPUT</span></div>
+            <div id="probability-list"></div>
+            <div class="low-confidence" id="low-confidence" hidden>Low-confidence result. Treat this as inconclusive and seek a clearer image or expert review.</div>
+            <p class="result-disclaimer" id="result-disclaimer"></p>
+            <button class="btn-secondary" id="new-scan">＋ Scan another leaf</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-varieties">
+      <div class="page-title"><div><div class="eyebrow">CROP CATALOGUE / 02</div><h1>Tomato varieties</h1><p>Explore popular tomato types, their characteristics and common growing uses.</p></div><span class="page-chip">VARIETY INDEX · 08</span></div>
+      <div class="catalog-toolbar"><div class="search-box">⌕ <input id="variety-search" placeholder="Search varieties..."></div><div class="filter-pills" id="variety-filters"><button class="filter active" data-filter="all">All types</button><button class="filter" data-filter="fresh">Fresh eating</button><button class="filter" data-filter="cooking">Cooking</button></div></div>
+      <div class="variety-grid" id="variety-grid"></div>
+      <div class="notice info"><b>Important distinction</b><span>The catalogue describes tomato varieties. Your current AI model was trained on leaf images from three disease classes, not on fruit or variety identification.</span></div>
+    </section>
+
+    <section class="page" id="page-diseases">
+      <div class="page-title"><div><div class="eyebrow">REFERENCE LIBRARY / 03</div><h1>Disease library</h1><p>Learn about the three classes recognized by your current model.</p></div><span class="page-chip">MODEL-ALIGNED GUIDE</span></div>
+      <div class="disease-grid" id="disease-grid"></div>
+      <div class="notice info"><b>Model scope</b><span>This model recognizes healthy leaves, early blight and late blight only. It cannot reliably identify other tomato diseases, nutrient deficiencies, pests or non-tomato leaves.</span></div>
+    </section>
+
+    <section class="page" id="page-history">
+      <div class="page-title"><div><div class="eyebrow">WORKSPACE LOG / 04</div><h1>Scan history</h1><p>Review predictions saved by this local application.</p></div><span class="page-chip">LATEST 50 RECORDS</span></div>
+      <div class="panel history-panel"><div class="panel-head"><div><div class="eyebrow">ACTIVITY REGISTER</div><h3>Previous analyses</h3></div><button class="text-link" id="refresh-history">↻ Refresh</button></div><div id="history-list"><div class="empty-state"><span>↗</span><b>Loading scan history...</b></div></div></div>
+    </section>
+
+    <footer class="global-footer"><span>© 2025–2026 TOMORA INTELLIGENCE</span><span>BUILT FOR RESPONSIBLE CROP SCREENING <i>✳</i></span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
