@@ -1,7 +1,8 @@
 .venv/
 __pycache__/
 *.pyc
+.env
 tomora.db
+
 static/uploads/*
 !static/uploads/.gitkeep
-
