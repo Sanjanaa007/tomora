@@ -1,12 +1,37 @@
-import os, json, sqlite3, uuid
+
+import os
+
+# Force TensorFlow to use CPU instead of attempting CUDA/GPU.
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+
+# Limit CPU thread usage on the free hosting instance.
+os.environ["TF_NUM_INTRAOP_THREADS"] = "1"
+os.environ["TF_NUM_INTEROP_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
+import json
+import sqlite3
+import uuid
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, UnidentifiedImageError
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 import tensorflow as tf
+
+# Explicitly disable GPU devices.
+try:
+    tf.config.set_visible_devices([], "GPU")
+except RuntimeError:
+    pass
+
+# Limit TensorFlow threading.
+tf.config.threading.set_intra_op_parallelism_threads(1)
+tf.config.threading.set_inter_op_parallelism_threads(1)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "plant_disease_model.keras"
@@ -112,7 +137,10 @@ def predict():
         arr = np.asarray(image, dtype=np.float32)
         # The trained Keras model already contains a Rescaling layer
         # (1/127.5, offset=-1), so pass raw 0..255 pixel values here.
-        probabilities = model.predict(np.expand_dims(arr, axis=0), verbose=0)[0]
+        # Run inference directly instead of using model.predict().
+        input_tensor = np.expand_dims(arr, axis=0)
+        predictions = model(input_tensor, training=False)
+        probabilities = predictions.numpy()[0]
         order = np.argsort(probabilities)[::-1]
         top_idx = int(order[0])
         raw_label = class_names[top_idx]
